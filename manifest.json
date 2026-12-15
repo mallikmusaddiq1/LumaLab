@@ -1,7 +1,8 @@
 {
-  "name": "SketchMate AI",
-  "short_name": "SketchMate AI",
-  "description": "SketchMate AI is a minimal, lag-free image tracing workspace.",
+  "name": "LumaLab",
+  "short_name": "LumaLab",
+  "version": "1.0",
+  "description": "LumaLab is a fast WebGL2 and WebAssembly image editing and sketch studio.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#09090b",

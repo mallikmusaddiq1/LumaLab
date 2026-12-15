@@ -1,0 +1,101 @@
+name: Build LumaLab Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LumaLab
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Compile C Core to WebAssembly
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld
+          clang --target=wasm32 -O3 -fno-math-errno -fno-trapping-math -nostdlib \
+            -Wl,--no-entry \
+            -Wl,--export-dynamic \
+            -o wasm/luma-core.wasm wasm/luma_core.c
+
+      - name: Install Capacitor Dependencies
+        run: npm install
+
+      - name: Prepare Web Assets for APK
+        run: |
+          rm -rf www
+          mkdir -p www
+          cp index.html manifest.json www/
+          cp -r assets css js svg wasm www/
+          rm -f www/wasm/luma_core.c
+
+          cat << 'EOF' > www/sw.js
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          EOF
+
+      - name: Add Android Platform and Sync
+        run: |
+          rm -f capacitor.config.*
+          echo '{"appId":"com.mallikmusaddiq1.lumalab","appName":"LumaLab","webDir":"www","server":{"androidScheme":"https"},"plugins":{"CapacitorHttp":{"enabled":true}},"android":{"backgroundColor":"#09090b","allowMixedContent":true}}' > capacitor.config.json
+          npx cap add android
+          npx cap sync android
+
+      - name: Generate Android App Icons
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            mkdir -p resources
+            cp assets/icon.png resources/icon.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#09090b' --splashBackgroundColor '#09090b' || true
+          fi
+
+      - name: Configure Android Manifest and Version
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const manifestPath = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(manifestPath, 'utf8');
+          if (!xml.includes('android:largeHeap')) {
+            xml = xml.replace('<application', '<application\n        android:largeHeap="true"');
+          }
+          if (!xml.includes('android.permission.CAMERA')) {
+            xml = xml.replace(
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />'
+            );
+          }
+          fs.writeFileSync(manifestPath, xml, 'utf8');
+
+          const gradlePath = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(gradlePath, 'utf8');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 1');
+          gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.0"');
+          fs.writeFileSync(gradlePath, gradle, 'utf8');
+          EOF
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../LumaLab-1.0-debug.apk
+
+      - name: Upload LumaLab APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumaLab-Android-APK
+          path: LumaLab-1.0-debug.apk
