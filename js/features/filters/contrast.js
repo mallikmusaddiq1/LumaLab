@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'c',label:'CONTRAST',min:-100,max:200,def:0,icon:'filters/contrast'});

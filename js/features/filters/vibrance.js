@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'vib',label:'VIBRANCE',min:-100,max:200,def:0,icon:'filters/vibrance'});

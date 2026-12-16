@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'inv',label:'INVERT',min:0,max:100,def:0,icon:'filters/invert'});

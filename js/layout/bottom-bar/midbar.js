@@ -1,0 +1,1 @@
+window.LumaLab=window.LumaLab||{};window.LumaLab.Midbar=(function(){const UndoRedo=window.LumaLab.UndoRedo;const MergeLayers=window.LumaLab.MergeLayers;const PreviewOriginal=window.LumaLab.PreviewOriginal;function update(){UndoRedo.updateButtons();MergeLayers.updateButton();PreviewOriginal.updateButton();}return{update};})();

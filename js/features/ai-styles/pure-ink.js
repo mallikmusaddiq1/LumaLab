@@ -1,0 +1,1 @@
+window.LumaLab.AiStyleRegistry.register({id:'sobel',modeId:2,title:'PURE INK',defaults:{le:70,lb:1,lc:40,lbr:10},sliders:[{k:'le',label:'INK DENSITY',min:5,max:250,def:70},{k:'lb',label:'SMOOTHNESS',min:0,max:30,def:1},{k:'lc',label:'LINE CONTRAST',min:-100,max:200,def:40},{k:'lbr',label:'BRIGHTNESS',min:-100,max:100,def:10}]});

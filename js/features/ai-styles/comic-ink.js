@@ -1,0 +1,1 @@
+window.LumaLab.AiStyleRegistry.register({id:'dog',modeId:4,title:'COMIC INK',defaults:{lb:6,le:60,lc:30,lbr:-10},sliders:[{k:'lb',label:'PEN WIDTH',min:1,max:50,def:6},{k:'le',label:'SENSITIVITY',min:5,max:250,def:60},{k:'lc',label:'BLACK DENSITY',min:-100,max:200,def:30},{k:'lbr',label:'TONE LEVEL',min:-100,max:100,def:-10}]});

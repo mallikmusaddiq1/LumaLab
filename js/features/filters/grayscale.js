@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'g',label:'GRAYSCALE',min:0,max:100,def:0,icon:'filters/grayscale'});

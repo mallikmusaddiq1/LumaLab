@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'op',label:'OPACITY',min:0,max:100,def:100,icon:'filters/opacity'});

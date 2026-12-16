@@ -40,10 +40,10 @@ jobs:
           rm -rf www
           mkdir -p www
           cp index.html manifest.json www/
-          cp -r assets css js svg wasm www/
+          cp -r assets css html js svg wasm www/
           rm -f www/wasm/luma_core.c
 
-          cat << 'EOF' > www/sw.js
+          cat << 'EOF' > www/service-worker.js
           self.addEventListener('install', () => self.skipWaiting());
           self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
           EOF
@@ -82,8 +82,8 @@ jobs:
 
           const gradlePath = 'android/app/build.gradle';
           let gradle = fs.readFileSync(gradlePath, 'utf8');
-          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 1');
-          gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "1.0"');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 2');
+          gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.0.0"');
           fs.writeFileSync(gradlePath, gradle, 'utf8');
           EOF
 
@@ -92,10 +92,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../LumaLab-1.0-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../LumaLab-2.0.0-debug.apk
 
       - name: Upload LumaLab APK
         uses: actions/upload-artifact@v4
         with:
           name: LumaLab-Android-APK
-          path: LumaLab-1.0-debug.apk
+          path: LumaLab-2.0.0-debug.apk

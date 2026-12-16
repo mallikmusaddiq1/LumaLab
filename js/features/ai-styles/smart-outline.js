@@ -1,0 +1,1 @@
+window.LumaLab.AiStyleRegistry.register({id:'mixed',modeId:1,title:'SMART OUTLINE',defaults:{le:50,lb:12,lc:20,lbr:0},sliders:[{k:'le',label:'OUTLINE',min:0,max:250,def:50},{k:'lb',label:'SHADING',min:1,max:100,def:12},{k:'lc',label:'CONTRAST',min:-100,max:200,def:20},{k:'lbr',label:'BRIGHTNESS',min:-100,max:100,def:0}]});

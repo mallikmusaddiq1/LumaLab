@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'exp',label:'EXPOSURE',min:-200,max:200,def:0,icon:'filters/exposure'});

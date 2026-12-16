@@ -1,0 +1,1 @@
+window.LumaLab.AiStyleRegistry.register({id:'none',modeId:0,title:'ORIGINAL',defaults:null,sliders:[]});

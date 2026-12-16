@@ -1,0 +1,1 @@
+window.LumaLab=window.LumaLab||{};window.LumaLab.Toast=(function(){const Dom=window.LumaLab.Dom;let timer=null;function show(msg){const el=Dom.$('ll_toast');if(!el||!msg)return;el.textContent=msg;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>{el.classList.remove('show');},2800);}return{show};})();

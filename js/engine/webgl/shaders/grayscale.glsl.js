@@ -1,0 +1,1 @@
+window.LumaLab=window.LumaLab||{};window.LumaLab.Shaders=window.LumaLab.Shaders||{};window.LumaLab.Shaders.GRAY=`#version 300 es\nprecision highp float;\nprecision highp int;\nuniform sampler2D uSrc;\nin vec2 vUv;\nout vec4 oCol;\nvoid main() {\n  vec3 c = texture(uSrc, vUv).rgb;\n  float g = dot(c, vec3(0.299, 0.587, 0.114));\n  oCol = vec4(g, g, g, 1.0);\n}`;

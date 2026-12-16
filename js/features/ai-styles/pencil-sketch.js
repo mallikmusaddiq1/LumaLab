@@ -1,0 +1,1 @@
+window.LumaLab.AiStyleRegistry.register({id:'sketch',modeId:3,title:'PENCIL SKETCH',defaults:{lb:15,lc:10,lbr:5},sliders:[{k:'lb',label:'SHADING DEPTH',min:1,max:100,def:15},{k:'lc',label:'CONTRAST',min:-100,max:200,def:10},{k:'lbr',label:'PAPER TONE',min:-100,max:100,def:5}]});

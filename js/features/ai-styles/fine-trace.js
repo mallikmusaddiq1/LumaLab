@@ -1,0 +1,1 @@
+window.LumaLab.AiStyleRegistry.register({id:'adap',modeId:5,title:'FINE TRACE',defaults:{lb:5,le:50,lbr:0},sliders:[{k:'lb',label:'LINE WIDTH',min:1,max:80,def:5},{k:'le',label:'SENSITIVITY',min:0,max:150,def:50},{k:'lbr',label:'CLEAN LEVEL',min:-100,max:100,def:0}]});

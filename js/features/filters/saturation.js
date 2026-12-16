@@ -1,0 +1,1 @@
+window.LumaLab.FilterRegistry.register({k:'sat',label:'SATURATION',min:-100,max:200,def:0,icon:'filters/saturation'});

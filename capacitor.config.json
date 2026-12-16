@@ -1,17 +1,1 @@
-{
-  "appId": "com.mallikmusaddiq1.lumalab",
-  "appName": "LumaLab",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  },
-  "plugins": {
-    "CapacitorHttp": {
-      "enabled": true
-    }
-  },
-  "android": {
-    "backgroundColor": "#09090b",
-    "allowMixedContent": true
-  }
-}
+{"appId":"com.mallikmusaddiq1.lumalab","appName":"LumaLab","webDir":"www","server":{"androidScheme":"https"},"plugins":{"CapacitorHttp":{"enabled":true}},"android":{"backgroundColor":"#09090b","allowMixedContent":true}}
