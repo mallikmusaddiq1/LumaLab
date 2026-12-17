@@ -1,1 +1,1 @@
-window.LumaLab=window.LumaLab||{};window.LumaLab.Formatters={formatEta(ms){if(!Number.isFinite(ms)||ms<=0)return'EST. ALMOST DONE...';const sec=Math.ceil(ms/1000);if(sec<=1)return'EST. <1S LEFT';if(sec<60)return`EST. ~${sec}S LEFT`;const m=Math.floor(sec/60);const s=sec%60;return`EST. ~${m}M ${s}S LEFT`;},formatSliderVal(v,dec){return dec===0?String(Math.round(v)):Number(v).toFixed(dec);}};
+window.LumaLab=window.LumaLab||{};window.LumaLab.Formatters={formatSliderVal(v,dec){return dec===0?String(Math.round(v)):Number(v).toFixed(dec);}};
