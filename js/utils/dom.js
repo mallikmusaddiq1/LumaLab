@@ -1,1 +1,1 @@
-window.LumaLab=window.LumaLab||{};window.LumaLab.Dom={$(id){return document.getElementById(id);},qsa(sel,root){return Array.from((root||document).querySelectorAll(sel));},setVisible(el,show,disp){if(el)el.style.display=show?(disp||'flex'):'none';},toggleClass(el,cls,on){if(el)el.classList.toggle(cls,!!on);}};
+window.LumaLab=window.LumaLab||{};window.LumaLab.Dom={$(id){return document.getElementById(id);}};
