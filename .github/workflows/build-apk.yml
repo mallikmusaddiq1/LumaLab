@@ -35,18 +35,8 @@ jobs:
       - name: Install Capacitor Dependencies
         run: npm install
 
-      - name: Prepare Web Assets for APK
-        run: |
-          rm -rf www
-          mkdir -p www
-          cp index.html manifest.json www/
-          cp -r assets css html js svg wasm www/
-          rm -f www/wasm/luma_core.c
-
-          cat << 'EOF' > www/service-worker.js
-          self.addEventListener('install', () => self.skipWaiting());
-          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-          EOF
+      - name: Build Production Bundle for APK
+        run: node scripts/build.mjs www --apk
 
       - name: Add Android Platform and Sync
         run: |
@@ -63,7 +53,7 @@ jobs:
             npx capacitor-assets generate --android --iconBackgroundColor '#09090b' --splashBackgroundColor '#09090b' || true
           fi
 
-      - name: Configure Android Manifest and Version
+      - name: Configure Android Manifest, WebView Desktop Viewport & Version
         run: |
           node << 'EOF'
           const fs = require('fs');
@@ -79,6 +69,34 @@ jobs:
             );
           }
           fs.writeFileSync(manifestPath, xml, 'utf8');
+
+          const mainActPath = 'android/app/src/main/java/com/mallikmusaddiq1/lumalab/MainActivity.java';
+          const mainActSrc = [
+            'package com.mallikmusaddiq1.lumalab;',
+            '',
+            'import android.os.Bundle;',
+            'import android.webkit.WebSettings;',
+            'import android.webkit.WebView;',
+            'import com.getcapacitor.BridgeActivity;',
+            '',
+            'public class MainActivity extends BridgeActivity {',
+            '    @Override',
+            '    public void onCreate(Bundle savedInstanceState) {',
+            '        super.onCreate(savedInstanceState);',
+            '        if (getBridge() != null && getBridge().getWebView() != null) {',
+            '            WebView wv = getBridge().getWebView();',
+            '            WebSettings ws = wv.getSettings();',
+            '            ws.setUseWideViewPort(true);',
+            '            ws.setLoadWithOverviewMode(true);',
+            '            ws.setSupportZoom(false);',
+            '            ws.setBuiltInZoomControls(false);',
+            '            ws.setDisplayZoomControls(false);',
+            '        }',
+            '    }',
+            '}',
+            ''
+          ].join('\n');
+          fs.writeFileSync(mainActPath, mainActSrc, 'utf8');
 
           const gradlePath = 'android/app/build.gradle';
           let gradle = fs.readFileSync(gradlePath, 'utf8');
