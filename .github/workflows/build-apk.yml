@@ -53,54 +53,14 @@ jobs:
       - name: Install Dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Compile WASM and Build APK Web Bundle
-        run: node scripts/build.mjs www --apk --require-wasm
+      - name: Sync Version, Compile WASM and Build APK Web Bundle
+        run: node scripts/build.mjs www --apk --require-wasm --sync-version
 
       - name: Add Android Platform
         run: npx cap add android
 
-      - name: Configure Android Manifest and WebView Desktop Viewport
-        run: |
-          node <<'EOF'
-          const fs = require('fs');
-          const p = 'android/app/src/main/AndroidManifest.xml';
-          let xml = fs.readFileSync(p, 'utf8');
-          if (!xml.includes('android:largeHeap')) {
-            xml = xml.replace('<application', '<application android:largeHeap="true" android:requestLegacyExternalStorage="true"');
-          }
-          const perms = [
-            '<uses-permission android:name="android.permission.CAMERA" />',
-            '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
-            '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
-            '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
-          ];
-          const add = perms.filter(x => !xml.includes(x.split('"')[1])).join('\n    ');
-          if (add) xml = xml.replace('</manifest>', '    ' + add + '\n</manifest>');
-          fs.writeFileSync(p, xml, 'utf8');
-
-          const maPath = 'android/app/src/main/java/com/mallikmusaddiq1/lumalab/MainActivity.java';
-          const maCode = [
-            'package com.mallikmusaddiq1.lumalab;',
-            '',
-            'import android.os.Bundle;',
-            'import android.webkit.WebSettings;',
-            'import com.getcapacitor.BridgeActivity;',
-            '',
-            'public class MainActivity extends BridgeActivity {',
-            '    @Override',
-            '    public void onCreate(Bundle savedInstanceState) {',
-            '        super.onCreate(savedInstanceState);',
-            '        if (getBridge() != null && getBridge().getWebView() != null) {',
-            '            WebSettings ws = getBridge().getWebView().getSettings();',
-            '            ws.setUseWideViewPort(true);',
-            '            ws.setLoadWithOverviewMode(true);',
-            '        }',
-            '    }',
-            '}',
-            ''
-          ].join('\n');
-          fs.writeFileSync(maPath, maCode, 'utf8');
-          EOF
+      - name: Patch Android Version, Manifest and Desktop Viewport
+        run: node scripts/build.mjs --patch-android
 
       - name: Generate Android App Icons and Splash
         run: |
@@ -119,7 +79,7 @@ jobs:
 
       - name: Prepare APK File
         run: |
-          VER=$(node -p "require('./package.json').version || '2.0.0'")
+          VER=$(tr -d '[:space:]' < version.txt)
           mkdir -p apk-out
           cp android/app/build/outputs/apk/debug/app-debug.apk "apk-out/LumaLab-v${VER}.apk"
 
