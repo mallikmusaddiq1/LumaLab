@@ -74,10 +74,8 @@ jobs:
             '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
             '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
           ];
-          const add = perms.filter(x => !xml.includes(x.split('"')[1])).join('
-    ');
-          if (add) xml = xml.replace('</manifest>', '    ' + add + '
-</manifest>');
+          const add = perms.filter(x => !xml.includes(x.split('"')[1])).join('\n    ');
+          if (add) xml = xml.replace('</manifest>', '    ' + add + '\n</manifest>');
           fs.writeFileSync(p, xml, 'utf8');
           EOF
 
