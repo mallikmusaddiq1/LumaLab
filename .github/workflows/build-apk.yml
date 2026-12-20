@@ -1,18 +1,29 @@
 name: Build LumaLab Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout LumaLab
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -20,100 +31,80 @@ jobs:
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - name: Compile C Core to WebAssembly
+      - name: Cache Gradle and npm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.npm
+          key: ${{ runner.os }}-cap-gradle-${{ hashFiles('package.json', 'capacitor.config.json') }}
+          restore-keys: |
+            ${{ runner.os }}-cap-gradle-
+
+      - name: Install Clang and LLD for WebAssembly
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld
-          clang --target=wasm32 -O3 -fno-math-errno -fno-trapping-math -nostdlib \
-            -Wl,--no-entry \
-            -Wl,--export-dynamic \
-            -o wasm/luma-core.wasm wasm/luma_core.c
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld
 
-      - name: Install Capacitor Dependencies
-        run: npm install
+      - name: Install Dependencies
+        run: npm install --no-audit --no-fund
 
-      - name: Build Production Bundle for APK
-        run: node scripts/build.mjs www --apk
+      - name: Compile WASM and Build APK Web Bundle
+        run: node scripts/build.mjs www --apk --require-wasm
 
-      - name: Add Android Platform and Sync
+      - name: Add Android Platform
+        run: npx cap add android
+
+      - name: Configure Android Manifest Permissions and Large Heap
         run: |
-          rm -f capacitor.config.*
-          echo '{"appId":"com.mallikmusaddiq1.lumalab","appName":"LumaLab","webDir":"www","server":{"androidScheme":"https"},"android":{"backgroundColor":"#09090b","allowMixedContent":true}}' > capacitor.config.json
-          npx cap add android
-          npx cap sync android
-
-      - name: Generate Android App Icons
-        run: |
-          if [ -f "assets/icon.png" ]; then
-            mkdir -p resources
-            cp assets/icon.png resources/icon.png
-            npx capacitor-assets generate --android --iconBackgroundColor '#09090b' --splashBackgroundColor '#09090b' || true
-          fi
-
-      - name: Configure Android Manifest, WebView Desktop Viewport & Version
-        run: |
-          node << 'EOF'
+          node <<'EOF'
           const fs = require('fs');
-          const manifestPath = 'android/app/src/main/AndroidManifest.xml';
-          let xml = fs.readFileSync(manifestPath, 'utf8');
+          const p = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(p, 'utf8');
           if (!xml.includes('android:largeHeap')) {
-            xml = xml.replace('<application', '<application\n        android:largeHeap="true"');
+            xml = xml.replace('<application', '<application android:largeHeap="true" android:requestLegacyExternalStorage="true"');
           }
-          if (!xml.includes('android.permission.CAMERA')) {
-            xml = xml.replace(
-              '<uses-permission android:name="android.permission.INTERNET" />',
-              '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />'
-            );
-          }
-          fs.writeFileSync(manifestPath, xml, 'utf8');
-
-          const mainActPath = 'android/app/src/main/java/com/mallikmusaddiq1/lumalab/MainActivity.java';
-          const mainActSrc = [
-            'package com.mallikmusaddiq1.lumalab;',
-            '',
-            'import android.os.Bundle;',
-            'import android.webkit.WebSettings;',
-            'import android.webkit.WebView;',
-            'import com.getcapacitor.BridgeActivity;',
-            '',
-            'public class MainActivity extends BridgeActivity {',
-            '    @Override',
-            '    public void onCreate(Bundle savedInstanceState) {',
-            '        super.onCreate(savedInstanceState);',
-            '        if (getBridge() != null && getBridge().getWebView() != null) {',
-            '            WebView wv = getBridge().getWebView();',
-            '            WebSettings ws = wv.getSettings();',
-            '            ws.setUseWideViewPort(true);',
-            '            ws.setLoadWithOverviewMode(true);',
-            '            ws.setSupportZoom(false);',
-            '            ws.setBuiltInZoomControls(false);',
-            '            ws.setDisplayZoomControls(false);',
-            '        }',
-            '    }',
-            '}',
-            ''
-          ].join('\n');
-          fs.writeFileSync(mainActPath, mainActSrc, 'utf8');
-
-          const gradlePath = 'android/app/build.gradle';
-          let gradle = fs.readFileSync(gradlePath, 'utf8');
-          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 2');
-          gradle = gradle.replace(/versionName\s+"[^"]+"/, 'versionName "2.0.0"');
-          fs.writeFileSync(gradlePath, gradle, 'utf8');
+          const perms = [
+            '<uses-permission android:name="android.permission.CAMERA" />',
+            '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
+            '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
+            '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
+          ];
+          const add = perms.filter(x => !xml.includes(x.split('"')[1])).join('
+    ');
+          if (add) xml = xml.replace('</manifest>', '    ' + add + '
+</manifest>');
+          fs.writeFileSync(p, xml, 'utf8');
           EOF
 
-      - name: Build Debug APK
+      - name: Generate Android App Icons and Splash
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../LumaLab-2.0.0-debug.apk
+          cp -f assets/icon.png assets/splash.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#09090b' --iconBackgroundColorDark '#09090b' --splashBackgroundColor '#09090b' --splashBackgroundColorDark '#09090b' || true
+          rm -f assets/splash.png
 
-      - name: Upload LumaLab APK
+      - name: Sync Capacitor Android Project
+        run: npx cap sync android
+
+      - name: Build Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK File
+        run: |
+          VER=$(node -p "require('./package.json').version || '2.0.0'")
+          mkdir -p apk-out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "apk-out/LumaLab-v${VER}.apk"
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: LumaLab-Android-APK
-          path: LumaLab-2.0.0-debug.apk
+          path: apk-out/*.apk
+          retention-days: 30

@@ -1,0 +1,19 @@
+# Compiled WebAssembly binary (auto-compiled in CI & npm run build)
+wasm/luma-core.wasm
+
+# Dependencies & build outputs
+node_modules/
+dist/
+www/
+android/
+ios/
+apk-out/
+
+# Local packages, logs & OS files
+*.apk
+*.aab
+*.zip
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
