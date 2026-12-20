@@ -53,8 +53,8 @@ jobs:
       - name: Install Dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Sync Version, Compile WASM and Build APK Web Bundle
-        run: node scripts/build.mjs www --apk --require-wasm --sync-version
+      - name: Compile WASM and Build APK Web Bundle
+        run: node scripts/build.mjs www --apk --require-wasm
 
       - name: Add Android Platform
         run: npx cap add android
