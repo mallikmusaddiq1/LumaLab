@@ -146,6 +146,7 @@ WASM_EXPORT void apply_adjustments(
     float brExp,
     float ct,
     float sat,
+    float vib,
     float gry,
     float inv,
     float op,
@@ -172,6 +173,17 @@ WASM_EXPORT void apply_adjustments(
             r = clamp_f(lum + (r - lum) * sat, 0.0f, 1.0f);
             g = clamp_f(lum + (g - lum) * sat, 0.0f, 1.0f);
             b = clamp_f(lum + (b - lum) * sat, 0.0f, 1.0f);
+
+            if (vib != 0.0f) {
+                float mx = max_f(r, max_f(g, b));
+                float mn = min_f(r, min_f(g, b));
+                float sPx = mx > 0.001f ? (mx - mn) / mx : 0.0f;
+                float lv = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+                float am = vib >= 0.0f ? (1.0f + vib * (1.0f - sPx)) : max_f(0.0f, 1.0f + vib * (0.5f + 0.5f * sPx));
+                r = clamp_f(lv + (r - lv) * am, 0.0f, 1.0f);
+                g = clamp_f(lv + (g - lv) * am, 0.0f, 1.0f);
+                b = clamp_f(lv + (b - lv) * am, 0.0f, 1.0f);
+            }
 
             if (gry > 0.0f) {
                 float gl = 0.2126f * r + 0.7152f * g + 0.0722f * b;

@@ -1,1 +1,0 @@
-window.LumaLab=window.LumaLab||{};window.LumaLab.Formatters={formatSliderVal(v,dec){return dec===0?String(Math.round(v)):Number(v).toFixed(dec);}};
