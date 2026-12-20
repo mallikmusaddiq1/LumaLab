@@ -59,7 +59,7 @@ jobs:
       - name: Add Android Platform
         run: npx cap add android
 
-      - name: Configure Android Manifest Permissions and Large Heap
+      - name: Configure Android Manifest and WebView Desktop Viewport
         run: |
           node <<'EOF'
           const fs = require('fs');
@@ -77,6 +77,29 @@ jobs:
           const add = perms.filter(x => !xml.includes(x.split('"')[1])).join('\n    ');
           if (add) xml = xml.replace('</manifest>', '    ' + add + '\n</manifest>');
           fs.writeFileSync(p, xml, 'utf8');
+
+          const maPath = 'android/app/src/main/java/com/mallikmusaddiq1/lumalab/MainActivity.java';
+          const maCode = [
+            'package com.mallikmusaddiq1.lumalab;',
+            '',
+            'import android.os.Bundle;',
+            'import android.webkit.WebSettings;',
+            'import com.getcapacitor.BridgeActivity;',
+            '',
+            'public class MainActivity extends BridgeActivity {',
+            '    @Override',
+            '    public void onCreate(Bundle savedInstanceState) {',
+            '        super.onCreate(savedInstanceState);',
+            '        if (getBridge() != null && getBridge().getWebView() != null) {',
+            '            WebSettings ws = getBridge().getWebView().getSettings();',
+            '            ws.setUseWideViewPort(true);',
+            '            ws.setLoadWithOverviewMode(true);',
+            '        }',
+            '    }',
+            '}',
+            ''
+          ].join('\n');
+          fs.writeFileSync(maPath, maCode, 'utf8');
           EOF
 
       - name: Generate Android App Icons and Splash
